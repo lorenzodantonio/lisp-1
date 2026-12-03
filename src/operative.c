@@ -26,3 +26,22 @@ struct obj *define(struct obj *param, struct env *env) {
   env_register(env, key, value);
   return value;
 }
+
+struct obj *vau(struct obj *expr, struct env *env) {
+  (void)env;
+  if (expr->type != OBJ_TYPE_CONS_CELL) {
+    return create_error("vau: contract violation");
+  }
+
+  struct obj *formals = expr->cons_cell.car;
+  if (formals->type != OBJ_TYPE_CONS_CELL) {
+    return create_error("vau: contract violation");  // equals to missing key?
+  }
+
+  struct obj *body = expr->cons_cell.cdr;
+  if (body->type != OBJ_TYPE_CONS_CELL) {
+    return create_error("vau: contract violation");
+  }
+
+  return create_compound_operative(formals, body);
+}

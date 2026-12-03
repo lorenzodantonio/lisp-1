@@ -2,6 +2,7 @@
 #define LANG_OBJ_H
 
 #include <stddef.h>
+#include <stdbool.h>
 
 struct env;
 struct obj;
@@ -28,8 +29,8 @@ struct string {
 };
 
 union operative {
-  struct obj *(*native)(struct obj *args, struct env *env);
-  struct obj *expr;
+    struct obj *(*native)(struct obj *args, struct env *env);
+    struct obj *expr;
 };
 
 struct obj {
@@ -38,7 +39,11 @@ struct obj {
     struct cons_cell cons_cell;
     struct string str;
     int num;
-    union operative operative;
+    struct {
+      bool is_native;
+      union operative logic;
+      // struct env *env;
+    } operative;
     struct obj *(*applicative)(struct obj *args);
   };
 };
@@ -49,7 +54,9 @@ struct obj *create_symbol(char *s, size_t len);
 
 struct obj *create_cons_cell(struct obj *car, struct obj *cdr);
 
-struct obj *create_operative(struct obj *(*native)(struct obj *args, struct env *env));
+struct obj *create_native_operative(struct obj *(*fn)(struct obj *args,
+                                                      struct env *env));
+struct obj *create_compound_operative(struct obj *formals, struct obj *body);
 struct obj *create_applicative(struct obj *(*native)(struct obj *args));
 
 struct obj *create_error(char *msg);

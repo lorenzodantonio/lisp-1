@@ -7,6 +7,7 @@
 #include "applicative.h"
 #include <stdio.h>
 
+
 int main(int argc, char **argv) {
   if (argc < 2) {
     fprintf(stderr, "missing filename\n");
@@ -16,9 +17,10 @@ int main(int argc, char **argv) {
   struct env dict;
   env_init(&dict);
 
-  env_register(&dict, create_symbol("$define!", 8), create_operative(define));
+  env_register(&dict, create_symbol("$define!", 8), create_native_operative(define));
   env_register(&dict, create_symbol("display", 7), create_applicative(display));
   env_register(&dict, create_symbol("+", 1), create_applicative(sum));
+  env_register(&dict, create_symbol("$vau", 4), create_native_operative(vau));
 
   char *src = loadfile(argv[1]);
   if (src == NULL) {

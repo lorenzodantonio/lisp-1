@@ -1,5 +1,6 @@
 #include "env.h"
 #include "eval.h"
+#include <stdlib.h>
 
 
 struct obj *eval(struct obj *prg, struct env *e) {
@@ -18,7 +19,36 @@ struct obj *eval(struct obj *prg, struct env *e) {
     }
 
     if (op->type == OBJ_TYPE_OPERATIVE) {
-      return op->operative.native(cdr, e);
+      if (op->operative.is_native) {
+        return op->operative.logic.native(cdr, e);
+      }
+      // user-defined operative
+
+      struct obj *formals = op->operative.logic.expr->cons_cell.car;
+      struct obj *body = op->operative.logic.expr->cons_cell.cdr;
+
+      struct env *local = malloc(sizeof(*local));
+      if (!local) {
+        return create_error("memory allocation for env failed");
+      }
+
+      local->bindings = e->bindings;
+
+      struct obj *k = formals; // keys
+      struct obj *v = cdr;  // values
+
+      while (k->type == OBJ_TYPE_CONS_CELL && v->type == OBJ_TYPE_CONS_CELL) {
+        env_register(local, k->cons_cell.car, v->cons_cell.car);
+
+        k = k->cons_cell.cdr;
+        v = v->cons_cell.cdr;
+      }
+
+      if (k->type != v->type) {
+        return create_error("wrong number of operands");
+      }
+
+      return eval(body->cons_cell.car, local);
     }
 
     // APPLICATIVE
@@ -42,7 +72,9 @@ struct obj *eval(struct obj *prg, struct env *e) {
         cur = cur->cons_cell.cdr;
       }
     }
+
     // native C applicative TODO: implement user-defined
+
     return op->applicative(tail);
   }
   case OBJ_TYPE_SYMBOL: {

@@ -33,9 +33,17 @@ struct obj *create_symbol(char *s, size_t len) {
   return o;
 }
 
-struct obj *create_operative(struct obj *(*native)(struct obj *args, struct env *env)) {
+struct obj *create_native_operative(struct obj *(*fn)(struct obj *args, struct env *env)) {
   struct obj *o = create_obj(OBJ_TYPE_OPERATIVE);
-  o->operative.native = native;
+  o->operative.is_native = true;
+  o->operative.logic.native = fn;
+  return o;
+}
+
+struct obj *create_compound_operative(struct obj *formals, struct obj *body) {
+  struct obj *o = create_obj(OBJ_TYPE_OPERATIVE);
+  o->operative.is_native = false;
+  o->operative.logic.expr = create_cons_cell(formals, body);
   return o;
 }
 
@@ -89,7 +97,7 @@ void print_obj(struct obj *o) {
     break;
   }
   case OBJ_TYPE_OPERATIVE:
-    printf("struct obj *(*fn)(struct obj *args, struct env *env);)");
+    printf("struct obj *(*fn)(struct obj *args, struct env *env)");
     break;
   case OBJ_TYPE_APPLICATIVE:
     printf("struct obj *(*fn)(struct obj *args)");
