@@ -8,6 +8,7 @@ struct env;
 struct obj;
 
 enum obj_type {
+  OBJ_TYPE_BOOLEAN,
   OBJ_TYPE_NUMBER,
   OBJ_TYPE_CONS_CELL,
   OBJ_TYPE_STRING,
@@ -39,6 +40,7 @@ struct obj {
     struct cons_cell cons_cell;
     struct string str;
     int num;
+    bool boolean;
     struct {
       bool is_native;
       union operative logic;
@@ -48,6 +50,7 @@ struct obj {
   };
 };
 
+struct obj *create_boolean(bool value);
 struct obj *create_number(int n);
 struct obj *create_string(char *s, size_t len);
 struct obj *create_symbol(char *s, size_t len);

@@ -9,6 +9,7 @@ struct parser {
 void parser_init(struct parser *p, char *program);
 void parser_deinit(struct parser *p);
 
+struct obj *parse_boolean(struct parser *p);
 struct obj *parse_string(struct parser *p);
 struct obj *parse_symbol(struct parser *p);
 struct obj *parse_number(struct parser *p);

@@ -6,7 +6,46 @@
 #include "operative.h"
 #include "applicative.h"
 #include <stdio.h>
+#include <stdlib.h>
 
+
+char *loadfile(char *filename) {
+  FILE *fp = fopen(filename, "r");
+  if (fp == NULL) {
+    return NULL;
+  }
+
+  fseek(fp, 0, SEEK_END);
+  const size_t fsize = ftell(fp);
+  fseek(fp, 0, SEEK_SET);
+
+  char *buffer = malloc(fsize + 1);
+  if (buffer == NULL) {
+    return NULL;
+  }
+
+  fread(buffer, fsize, 1, fp);
+  buffer[fsize] = '\0';
+
+  fclose(fp);
+
+  return buffer;
+}
+
+void run(char *src, struct env *env) {
+  struct parser p;
+  parser_init(&p, src);
+
+  struct obj *parsed;
+  while ((parsed = parse(&p)) != NULL) {
+    struct obj *value = eval(parsed, env);
+    if (value->type == OBJ_TYPE_ERROR) {
+      print_obj(value);
+    }
+  }
+
+  parser_deinit(&p);
+}
 
 int main(int argc, char **argv) {
   if (argc < 2) {
@@ -23,22 +62,13 @@ int main(int argc, char **argv) {
   env_register(&dict, create_symbol("$vau", 4), create_native_operative(vau));
 
   char *src = loadfile(argv[1]);
-  if (src == NULL) {
+  if (!src) {
+    fprintf(stderr, "error loading file\n");
     return -1;
   }
 
-  struct parser p;
-  parser_init(&p, src);
-
-  struct obj *parsed;
-  while ((parsed = parse(&p)) != NULL) {
-    struct obj *value = eval(parsed, &dict);
-    if (value->type == OBJ_TYPE_ERROR) {
-      print_obj(value);
-    }
-  }
-
-  parser_deinit(&p);
+  run(src, &dict);
+  free(src);
 
   return 0;
 }

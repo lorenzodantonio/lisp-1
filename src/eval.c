@@ -84,6 +84,7 @@ struct obj *eval(struct obj *prg, struct env *e) {
     }
     return value;
   }
+  case OBJ_TYPE_BOOLEAN:
   case OBJ_TYPE_NUMBER:
   case OBJ_TYPE_STRING:
   case OBJ_TYPE_ERROR:

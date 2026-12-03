@@ -14,33 +14,8 @@ void parser_init(struct parser *p, char *program) {
 }
 
 void parser_deinit(struct parser *p) {
-  free(p->program);
   p->program = NULL;
-}
-
-char *loadfile(char *filename) {
-  FILE *fp = fopen(filename, "r");
-  if (fp == NULL) {
-    fprintf(stderr, "can't read file\n");
-    return NULL;
-  }
-
-  fseek(fp, 0, SEEK_END);
-  const size_t fsize = ftell(fp);
-  fseek(fp, 0, SEEK_SET);
-
-  char *buffer = malloc(fsize + 1);
-  if (buffer == NULL) {
-    fprintf(stderr, "failed allocating memory for source code\n");
-    return NULL;
-  }
-
-  fread(buffer, fsize, 1, fp);
-  buffer[fsize] = '\0';
-
-  fclose(fp);
-
-  return buffer;
+  p->cursor = NULL;
 }
 
 void skip_spaces(struct parser *p) {
@@ -124,6 +99,12 @@ struct obj *parse_list(struct parser *p) {
   return create_cons_cell(car, parse_list(p));
 }
 
+struct obj *parse_boolean(struct parser *p) {
+  struct obj *v = create_boolean(p->cursor[1] == 't');
+  p->cursor += 2;
+  return v;
+}
+
 struct obj *parse(struct parser *p) {
   skip_spaces(p);
   if (*p->cursor == '\0') {
@@ -148,5 +129,9 @@ struct obj *parse(struct parser *p) {
     return parse_number(p);
   }
 
-  return NULL; // error
+  if (*p->cursor == '#' && (p->cursor[1] == 't' || p->cursor[1] == 'f')) {
+    return parse_boolean(p);
+  }
+
+  return NULL;
 }
