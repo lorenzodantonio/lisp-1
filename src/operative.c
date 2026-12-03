@@ -45,3 +45,31 @@ struct obj *vau(struct obj *expr, struct env *env) {
 
   return create_compound_operative(formals, body);
 }
+
+struct obj *if_(struct obj *expr, struct env *e) {
+  if (expr->type != OBJ_TYPE_CONS_CELL) {
+    return create_error("if: missing test");
+  }
+
+  struct obj *then = expr->cons_cell.cdr;
+  if (then->type != OBJ_TYPE_CONS_CELL) {
+    return create_error("if: missing then");
+  }
+
+  struct obj *else_ = then->cons_cell.cdr;
+  if (else_->type != OBJ_TYPE_CONS_CELL) {
+    return create_error("if: missing else");
+  }
+
+  struct obj *test = eval(expr->cons_cell.car, e);
+  if (test->type == OBJ_TYPE_ERROR) {
+    return test;
+  }
+
+  if (test->type != OBJ_TYPE_BOOLEAN) {
+    return create_error("if: test must be a boolean");
+  }
+
+  struct obj *branch = test->boolean ? then : else_;
+  return eval(branch->cons_cell.car, e);
+}
