@@ -9,7 +9,6 @@ add_executable(lang
     src/obj.c
     src/env.c
     src/eval.c
-    src/builtin.c
     src/parser.c
     src/operative.c
     src/applicative.c
