@@ -55,7 +55,7 @@ int main(int argc, char **argv) {
   struct env dict;
   env_init(&dict);
 
-  env_register(&dict, create_symbol("&define!", 8), create_native_operative(define));
+  env_register(&dict, create_symbol("$define!", 8), create_native_operative(define));
   env_register(&dict, create_symbol("$vau", 4), create_native_operative(vau));
   env_register(&dict, create_symbol("$if", 3), create_native_operative(if_));
 
