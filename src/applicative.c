@@ -26,3 +26,84 @@ struct obj *sum(struct obj *args) {
 
   return create_number(r);
 }
+
+struct obj *subtract(struct obj *args) {
+  if (args->type != OBJ_TYPE_CONS_CELL) {
+    return create_error("-: expected at least 1 argument");
+  }
+
+  const struct obj *first = args->cons_cell.car;
+  if (first->type != OBJ_TYPE_NUMBER) {
+    return create_error("-: contract violation");
+  }
+
+  const struct obj *current = args->cons_cell.cdr;
+  if (current->type == OBJ_TYPE_NIL) {
+    return create_number(-first->num);   // (- n) → -n
+  }
+
+  int r = first->num;
+  while (current->type != OBJ_TYPE_NIL) {
+    const struct obj *car = current->cons_cell.car;
+    if (car->type != OBJ_TYPE_NUMBER) {
+      return create_error("-: contract violation");
+    }
+
+    r -= car->num;
+    current = current->cons_cell.cdr;
+  }
+
+  return create_number(r);
+}
+
+struct obj *multiply(struct obj *args) {
+  int r = 1;
+  const struct obj *current = args;
+
+  while (current->type != OBJ_TYPE_NIL) {
+    const struct obj *car = current->cons_cell.car;
+    if (car->type != OBJ_TYPE_NUMBER) {
+      return create_error("*: contract violation");
+    }
+
+    r *= car->num;
+    current = current->cons_cell.cdr;
+  }
+
+  return create_number(r);
+}
+
+struct obj *divide(struct obj *args) {
+  if (args->type != OBJ_TYPE_CONS_CELL) {
+    return create_error("div: expected at least 1 argument");
+  }
+
+  int r;
+  struct obj *cur;
+
+  if (args->cons_cell.cdr->type == OBJ_TYPE_NIL) {
+    // (/ x) -> / (1 x)
+    r = 1;
+    cur = args;
+  } else {
+    struct obj *first = args->cons_cell.car;
+    if (first->type != OBJ_TYPE_NUMBER) {
+      return create_error("div: contract violation");
+    }
+    r = first->num;
+    cur = args->cons_cell.cdr;
+  }
+
+  for (; cur->type != OBJ_TYPE_NIL; cur = cur->cons_cell.cdr) {
+    struct obj *car = cur->cons_cell.car;
+    if (car->type != OBJ_TYPE_NUMBER) {
+      return create_error("div: contract violation");
+    }
+    if (car->num == 0) {
+      return create_error("div: division by zero");
+    }
+    r /= car->num;
+  }
+
+  return create_number(r);
+}
