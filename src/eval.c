@@ -3,6 +3,31 @@
 #include <stdlib.h>
 
 
+struct obj *eval_list(struct obj *lst, struct env *e) {
+  struct obj *args = NULL;
+  struct obj *tail = create_nil();
+
+  for (struct obj *cur = lst; cur->type != OBJ_TYPE_NIL;
+       ) {
+    struct obj *val = eval(cur->cons_cell.car, e);
+    if (val->type == OBJ_TYPE_ERROR) {
+      return val;
+    }
+
+    if (args == NULL) {
+      args = create_cons_cell(val, create_nil());
+      cur = cur->cons_cell.cdr;
+      tail = args;
+    } else {
+      args->cons_cell.cdr = create_cons_cell(val, args->cons_cell.cdr);
+      args = args->cons_cell.cdr;
+      cur = cur->cons_cell.cdr;
+    }
+  }
+
+  return tail;
+}
+
 struct obj *eval(struct obj *prg, struct env *e) {
   switch (prg->type) {
   case OBJ_TYPE_CONS_CELL: {
@@ -18,64 +43,44 @@ struct obj *eval(struct obj *prg, struct env *e) {
       return create_error("operator expected");
     }
 
-    if (op->type == OBJ_TYPE_OPERATIVE) {
-      if (op->operative.is_native) {
-        return op->operative.logic.native(cdr, e);
+    while (op->type != OBJ_TYPE_OPERATIVE) {
+      cdr = eval_list(cdr, e);
+      if (cdr->type == OBJ_TYPE_ERROR) {
+        return cdr;
       }
-      // user-defined operative
-
-      struct obj *formals = op->operative.logic.expr->cons_cell.car;
-      struct obj *body = op->operative.logic.expr->cons_cell.cdr;
-
-      struct env *local = malloc(sizeof(*local));
-      if (!local) {
-        return create_error("memory allocation for env failed");
-      }
-
-      local->bindings = e->bindings;
-
-      struct obj *k = formals; // keys
-      struct obj *v = cdr;  // values
-
-      while (k->type == OBJ_TYPE_CONS_CELL && v->type == OBJ_TYPE_CONS_CELL) {
-        env_register(local, k->cons_cell.car, v->cons_cell.car);
-
-        k = k->cons_cell.cdr;
-        v = v->cons_cell.cdr;
-      }
-
-      if (k->type != v->type) {
-        return create_error("wrong number of operands");
-      }
-
-      return eval(body->cons_cell.car, local);
+      op = op->applicative.combiner;
     }
 
-    // APPLICATIVE
-    struct obj *args = NULL;
-    struct obj *tail = create_nil();
-
-    for (struct obj *cur = cdr; cur->type != OBJ_TYPE_NIL;
-         ) {
-      struct obj *val = eval(cur->cons_cell.car, e);
-      if (val->type == OBJ_TYPE_ERROR) {
-        return val;
-      }
-
-      if (args == NULL) {
-        args = create_cons_cell(val, create_nil());
-        cur = cur->cons_cell.cdr;
-        tail = args;
-      } else {
-        args->cons_cell.cdr = create_cons_cell(val, args->cons_cell.cdr);
-        args = args->cons_cell.cdr;
-        cur = cur->cons_cell.cdr;
-      }
+    if (op->operative.is_native) {
+      return op->operative.logic.native(cdr, e);
     }
 
-    // native C applicative TODO: implement user-defined
+    // user-defined operative
+    struct obj *formals = op->operative.logic.expr->cons_cell.car;
+    struct obj *body = op->operative.logic.expr->cons_cell.cdr;
 
-    return op->applicative(tail);
+    struct env *local = malloc(sizeof(*local));
+    if (!local) {
+      return create_error("memory allocation for env failed");
+    }
+
+    local->bindings = e->bindings;
+
+    struct obj *k = formals; // keys
+    struct obj *v = cdr;  // values
+
+    while (k->type == OBJ_TYPE_CONS_CELL && v->type == OBJ_TYPE_CONS_CELL) {
+      env_register(local, k->cons_cell.car, v->cons_cell.car);
+
+      k = k->cons_cell.cdr;
+      v = v->cons_cell.cdr;
+    }
+
+    if (k->type != v->type) {
+      return create_error("wrong number of operands");
+    }
+
+    return eval(body->cons_cell.car, local);
   }
   case OBJ_TYPE_SYMBOL: {
     struct obj *value = env_lookup(e, prg);

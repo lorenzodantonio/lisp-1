@@ -1,7 +1,8 @@
 #include "applicative.h"
 #include "obj.h"
 
-struct obj *display(struct obj *args) {
+struct obj *display(struct obj *args, struct env *env) {
+  (void)env;
   if (args->type != OBJ_TYPE_CONS_CELL || args->cons_cell.cdr->type != OBJ_TYPE_NIL) {
     return create_error("display: expected 1 argument");
   }
@@ -10,7 +11,8 @@ struct obj *display(struct obj *args) {
   return create_nil();
 }
 
-struct obj *sum(struct obj *args) {
+struct obj *sum(struct obj *args, struct env *env) {
+  (void)env;
   int r = 0;
   const struct obj *current = args;
 
@@ -27,7 +29,8 @@ struct obj *sum(struct obj *args) {
   return create_number(r);
 }
 
-struct obj *subtract(struct obj *args) {
+struct obj *subtract(struct obj *args, struct env *env) {
+  (void)env;
   if (args->type != OBJ_TYPE_CONS_CELL) {
     return create_error("-: expected at least 1 argument");
   }
@@ -56,7 +59,8 @@ struct obj *subtract(struct obj *args) {
   return create_number(r);
 }
 
-struct obj *multiply(struct obj *args) {
+struct obj *multiply(struct obj *args, struct env *env) {
+  (void)env;
   int r = 1;
   const struct obj *current = args;
 
@@ -73,7 +77,8 @@ struct obj *multiply(struct obj *args) {
   return create_number(r);
 }
 
-struct obj *divide(struct obj *args) {
+struct obj *divide(struct obj *args, struct env *env) {
+  (void)env;
   if (args->type != OBJ_TYPE_CONS_CELL) {
     return create_error("div: expected at least 1 argument");
   }

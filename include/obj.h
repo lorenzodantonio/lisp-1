@@ -46,7 +46,9 @@ struct obj {
       union operative logic;
       // struct env *env;
     } operative;
-    struct obj *(*applicative)(struct obj *args);
+    struct {
+      struct obj *combiner;
+    } applicative;
   };
 };
 
@@ -60,7 +62,7 @@ struct obj *create_cons_cell(struct obj *car, struct obj *cdr);
 struct obj *create_native_operative(struct obj *(*fn)(struct obj *args,
                                                       struct env *env));
 struct obj *create_compound_operative(struct obj *formals, struct obj *body);
-struct obj *create_applicative(struct obj *(*native)(struct obj *args));
+struct obj *create_applicative(struct obj *combiner);
 
 struct obj *create_error(char *msg);
 struct obj *create_nil(void);

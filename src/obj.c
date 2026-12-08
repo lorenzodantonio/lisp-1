@@ -53,9 +53,9 @@ struct obj *create_compound_operative(struct obj *formals, struct obj *body) {
   return o;
 }
 
-struct obj *create_applicative(struct obj *(*native)(struct obj *args)) {
+struct obj *create_applicative(struct obj *combiner) {
   struct obj *o = create_obj(OBJ_TYPE_APPLICATIVE);
-  o->applicative = native;
+  o->applicative.combiner = combiner;
   return o;
 }
 
