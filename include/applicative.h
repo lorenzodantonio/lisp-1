@@ -8,6 +8,8 @@ struct obj *subtract(struct obj *args, struct env *env);
 struct obj *multiply(struct obj *args, struct env *env);
 struct obj *divide(struct obj *args, struct env *env);
 
+struct obj *wrap(struct obj *args, struct env *env);
+
 struct obj *display(struct obj *param, struct env *env);
 
 #endif

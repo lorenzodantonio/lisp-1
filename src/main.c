@@ -59,12 +59,14 @@ int main(int argc, char **argv) {
   env_register(&dict, create_symbol("$vau", 4), create_native_operative(vau));
   env_register(&dict, create_symbol("$if", 3), create_native_operative(if_));
 
-  env_register(&dict, create_symbol("display", 7), create_applicative(create_native_operative(display)));
-
   env_register(&dict, create_symbol("+", 1), create_applicative(create_native_operative(sum)));
   env_register(&dict, create_symbol("-", 1), create_applicative(create_native_operative(subtract)));
   env_register(&dict, create_symbol("*", 1), create_applicative(create_native_operative(multiply)));
   env_register(&dict, create_symbol("/", 1), create_applicative(create_native_operative(divide)));
+
+  env_register(&dict, create_symbol("wrap", 4), create_applicative(create_native_operative(wrap)));
+  
+  env_register(&dict, create_symbol("display", 7), create_applicative(create_native_operative(display)));
 
   char *src = loadfile(argv[1]);
   if (!src) {

@@ -112,3 +112,18 @@ struct obj *divide(struct obj *args, struct env *env) {
 
   return create_number(r);
 }
+
+struct obj *wrap(struct obj *expr, struct env *env) {
+  (void)env;
+
+  if (expr->type != OBJ_TYPE_CONS_CELL || expr->cons_cell.cdr->type != OBJ_TYPE_NIL) {
+    return create_error("wrap: expected 1 argument (combiner)");
+  }
+
+  struct obj *combiner = expr->cons_cell.car;
+  if (combiner->type != OBJ_TYPE_OPERATIVE && combiner->type != OBJ_TYPE_APPLICATIVE) {
+    return create_error("wrap: expected a combiner");
+  }
+
+  return create_applicative(combiner);
+}
