@@ -7,7 +7,6 @@ set(CMAKE_C_STANDARD_REQUIRED ON)
 add_executable(lang
     src/main.c
     src/obj.c
-    src/env.c
     src/eval.c
     src/parser.c
     src/operative.c

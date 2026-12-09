@@ -1,15 +1,13 @@
-#include "env.h"
 #include "eval.h"
-#include <stdlib.h>
 
 
-struct obj *eval_list(struct obj *lst, struct env *e) {
+struct obj *eval_list(struct obj *lst, struct obj *env) {
   struct obj *args = NULL;
   struct obj *tail = create_nil();
 
   for (struct obj *cur = lst; cur->type != OBJ_TYPE_NIL;
        ) {
-    struct obj *val = eval(cur->cons_cell.car, e);
+    struct obj *val = eval(cur->cons_cell.car, env);
     if (val->type == OBJ_TYPE_ERROR) {
       return val;
     }
@@ -28,13 +26,13 @@ struct obj *eval_list(struct obj *lst, struct env *e) {
   return tail;
 }
 
-struct obj *eval(struct obj *prg, struct env *e) {
+struct obj *eval(struct obj *prg, struct obj *env) {
   switch (prg->type) {
   case OBJ_TYPE_CONS_CELL: {
     struct obj *car = prg->cons_cell.car;
     struct obj *cdr = prg->cons_cell.cdr;
 
-    struct obj *op = eval(car, e);
+    struct obj *op = eval(car, env);
     if (op->type == OBJ_TYPE_ERROR) {
       return op;
     }
@@ -44,7 +42,7 @@ struct obj *eval(struct obj *prg, struct env *e) {
     }
 
     while (op->type != OBJ_TYPE_OPERATIVE) {
-      cdr = eval_list(cdr, e);
+      cdr = eval_list(cdr, env);
       if (cdr->type == OBJ_TYPE_ERROR) {
         return cdr;
       }
@@ -52,25 +50,25 @@ struct obj *eval(struct obj *prg, struct env *e) {
     }
 
     if (op->operative.is_native) {
-      return op->operative.logic.native(cdr, e);
+      return op->operative.logic.native(cdr, env);
     }
 
     // user-defined operative
     struct obj *formals = op->operative.logic.expr->cons_cell.car;
     struct obj *body = op->operative.logic.expr->cons_cell.cdr;
 
-    struct env *local = malloc(sizeof(*local));
+    struct obj *local = create_environment();
     if (!local) {
       return create_error("memory allocation for env failed");
     }
 
-    local->bindings = e->bindings;
+    local->environment.bindings = env->environment.bindings;
 
     struct obj *k = formals; // keys
     struct obj *v = cdr;  // values
 
     while (k->type == OBJ_TYPE_CONS_CELL && v->type == OBJ_TYPE_CONS_CELL) {
-      env_register(local, k->cons_cell.car, v->cons_cell.car);
+      environment_register(local, k->cons_cell.car, v->cons_cell.car);
 
       k = k->cons_cell.cdr;
       v = v->cons_cell.cdr;
@@ -83,7 +81,7 @@ struct obj *eval(struct obj *prg, struct env *e) {
     return eval(body->cons_cell.car, local);
   }
   case OBJ_TYPE_SYMBOL: {
-    struct obj *value = env_lookup(e, prg);
+    struct obj *value = environment_lookup(env, prg);
     if (value->type == OBJ_TYPE_NIL) {
       return create_error("symbol not found");
     }

@@ -4,7 +4,6 @@
 #include <stddef.h>
 #include <stdbool.h>
 
-struct env;
 struct obj;
 
 enum obj_type {
@@ -17,6 +16,7 @@ enum obj_type {
   OBJ_TYPE_OPERATIVE,
   OBJ_TYPE_APPLICATIVE,
   OBJ_TYPE_NIL,
+  OBJ_TYPE_ENVIRONMENT,
 };
 
 struct cons_cell {
@@ -30,7 +30,7 @@ struct string {
 };
 
 union operative {
-    struct obj *(*native)(struct obj *args, struct env *env);
+    struct obj *(*native)(struct obj *args, struct obj *env);
     struct obj *expr;
 };
 
@@ -44,11 +44,13 @@ struct obj {
     struct {
       bool is_native;
       union operative logic;
-      // struct env *env;
     } operative;
     struct {
       struct obj *combiner;
     } applicative;
+    struct {
+      struct obj *bindings;
+    } environment;
   };
 };
 
@@ -60,12 +62,16 @@ struct obj *create_symbol(char *s, size_t len);
 struct obj *create_cons_cell(struct obj *car, struct obj *cdr);
 
 struct obj *create_native_operative(struct obj *(*fn)(struct obj *args,
-                                                      struct env *env));
+                                                      struct obj *env));
 struct obj *create_compound_operative(struct obj *formals, struct obj *body);
 struct obj *create_applicative(struct obj *combiner);
 
 struct obj *create_error(char *msg);
 struct obj *create_nil(void);
+
+struct obj *create_environment(void);
+int environment_register(struct obj *env, struct obj *key, struct obj *val);
+struct obj *environment_lookup(struct obj *env, struct obj *key);
 
 void print_obj(struct obj *o);
 

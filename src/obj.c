@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+
 struct obj *create_obj(enum obj_type type) {
   struct obj *o = malloc(sizeof(*o));
   if (!o) {
@@ -39,7 +40,7 @@ struct obj *create_symbol(char *s, size_t len) {
   return o;
 }
 
-struct obj *create_native_operative(struct obj *(*fn)(struct obj *args, struct env *env)) {
+struct obj *create_native_operative(struct obj *(*fn)(struct obj *args, struct obj *env)) {
   struct obj *o = create_obj(OBJ_TYPE_OPERATIVE);
   o->operative.is_native = true;
   o->operative.logic.native = fn;
@@ -78,6 +79,32 @@ struct obj *create_nil(void) {
   return create_obj(OBJ_TYPE_NIL);
 }
 
+struct obj *create_environment(void) {
+  struct obj *o = create_obj(OBJ_TYPE_ENVIRONMENT);
+  o->environment.bindings = create_nil();
+  return o;
+}
+
+int environment_register(struct obj *env, struct obj *key, struct obj *val) {
+  env->environment.bindings = create_cons_cell(create_cons_cell(key, val), env->environment.bindings);
+  return 0;
+}
+
+struct obj *environment_lookup(struct obj *env, struct obj *key) {
+  for (struct obj *o = env->environment.bindings; o->type != OBJ_TYPE_NIL;
+       o = o->cons_cell.cdr) {
+    struct obj *slot = o->cons_cell.car;
+
+    struct obj *k = slot->cons_cell.car;
+    if (strcmp(k->str.value, key->str.value) == 0) {
+      return slot->cons_cell.cdr;
+    }
+  }
+
+  return create_nil();
+}
+
+
 void print_obj(struct obj *o) {
   if (o == NULL) {
     return;
@@ -106,7 +133,7 @@ void print_obj(struct obj *o) {
     break;
   }
   case OBJ_TYPE_OPERATIVE:
-    printf("struct obj *(*fn)(struct obj *args, struct env *env)");
+    printf("struct obj *(*fn)(struct obj *args, struct obj *env)");
     break;
   case OBJ_TYPE_APPLICATIVE:
     printf("struct obj *(*fn)(struct obj *args)");

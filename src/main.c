@@ -1,4 +1,3 @@
-#include "env.h"
 #include "eval.h"
 #include "obj.h"
 #include "parser.h"
@@ -31,7 +30,7 @@ char *loadfile(char *filename) {
   return buffer;
 }
 
-void run(char *src, struct env *env) {
+void run(char *src, struct obj *env) {
   struct parser p;
   parser_init(&p, src);
 
@@ -52,21 +51,20 @@ int main(int argc, char **argv) {
     return -1;
   }
 
-  struct env dict;
-  env_init(&dict);
+  struct obj *env = create_environment();
 
-  env_register(&dict, create_symbol("$define!", 8), create_native_operative(define));
-  env_register(&dict, create_symbol("$vau", 4), create_native_operative(vau));
-  env_register(&dict, create_symbol("$if", 3), create_native_operative(if_));
+  environment_register(env, create_symbol("$define!", 8), create_native_operative(define));
+  environment_register(env, create_symbol("$vau", 4), create_native_operative(vau));
+  environment_register(env, create_symbol("$if", 3), create_native_operative(if_));
 
-  env_register(&dict, create_symbol("+", 1), create_applicative(create_native_operative(sum)));
-  env_register(&dict, create_symbol("-", 1), create_applicative(create_native_operative(subtract)));
-  env_register(&dict, create_symbol("*", 1), create_applicative(create_native_operative(multiply)));
-  env_register(&dict, create_symbol("/", 1), create_applicative(create_native_operative(divide)));
+  environment_register(env, create_symbol("+", 1), create_applicative(create_native_operative(sum)));
+  environment_register(env, create_symbol("-", 1), create_applicative(create_native_operative(subtract)));
+  environment_register(env, create_symbol("*", 1), create_applicative(create_native_operative(multiply)));
+  environment_register(env, create_symbol("/", 1), create_applicative(create_native_operative(divide)));
 
-  env_register(&dict, create_symbol("wrap", 4), create_applicative(create_native_operative(wrap)));
-  
-  env_register(&dict, create_symbol("display", 7), create_applicative(create_native_operative(display)));
+  environment_register(env, create_symbol("wrap", 4), create_applicative(create_native_operative(wrap)));
+
+  environment_register(env, create_symbol("display", 7), create_applicative(create_native_operative(display)));
 
   char *src = loadfile(argv[1]);
   if (!src) {
@@ -74,7 +72,7 @@ int main(int argc, char **argv) {
     return -1;
   }
 
-  run(src, &dict);
+  run(src, env);
   free(src);
 
   return 0;

@@ -1,9 +1,8 @@
 #include "obj.h"
-#include "env.h"
 #include "eval.h"
 
 
-struct obj *define(struct obj *param, struct env *env) {
+struct obj *define(struct obj *param, struct obj *env) {
   if (param->type != OBJ_TYPE_CONS_CELL) {
     return create_error("define: missing key");
   }
@@ -23,11 +22,11 @@ struct obj *define(struct obj *param, struct env *env) {
     return value;
   }
 
-  env_register(env, key, value);
+  environment_register(env, key, value);
   return value;
 }
 
-struct obj *vau(struct obj *expr, struct env *env) {
+struct obj *vau(struct obj *expr, struct obj *env) {
   (void)env;
   if (expr->type != OBJ_TYPE_CONS_CELL) {
     return create_error("vau: contract violation");
@@ -46,7 +45,7 @@ struct obj *vau(struct obj *expr, struct env *env) {
   return create_compound_operative(formals, body);
 }
 
-struct obj *if_(struct obj *expr, struct env *e) {
+struct obj *if_(struct obj *expr, struct obj *env) {
   if (expr->type != OBJ_TYPE_CONS_CELL) {
     return create_error("if: missing test");
   }
@@ -61,7 +60,7 @@ struct obj *if_(struct obj *expr, struct env *e) {
     return create_error("if: missing else");
   }
 
-  struct obj *test = eval(expr->cons_cell.car, e);
+  struct obj *test = eval(expr->cons_cell.car, env);
   if (test->type == OBJ_TYPE_ERROR) {
     return test;
   }
@@ -71,5 +70,5 @@ struct obj *if_(struct obj *expr, struct env *e) {
   }
 
   struct obj *branch = test->boolean ? then : else_;
-  return eval(branch->cons_cell.car, e);
+  return eval(branch->cons_cell.car, env);
 }

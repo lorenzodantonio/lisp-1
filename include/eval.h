@@ -3,6 +3,6 @@
 
 #include "obj.h"
 
-struct obj *eval(struct obj *prg, struct env *e);
+struct obj *eval(struct obj *prg, struct obj *env);
 
 #endif
