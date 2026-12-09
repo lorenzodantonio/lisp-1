@@ -93,8 +93,7 @@ int environment_register(struct obj *env, struct obj *key, struct obj *val) {
 
 struct obj *environment_lookup(struct obj *env, struct obj *key) {
   do {
-    struct obj *bindings = env->environment.bindings;
-    for (; bindings->type != OBJ_TYPE_NIL;
+    for (struct obj *bindings = env->environment.bindings; bindings->type != OBJ_TYPE_NIL;
      bindings = bindings->cons_cell.cdr) {
       struct obj *slot = bindings->cons_cell.car;
 

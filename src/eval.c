@@ -1,7 +1,7 @@
 #include "eval.h"
 
 
-struct obj *eval_list(struct obj *lst, struct obj *env) {
+static struct obj *eval_args(struct obj *lst, struct obj *env) {
   struct obj *args = NULL;
   struct obj *tail = create_nil();
 
@@ -42,7 +42,7 @@ struct obj *eval(struct obj *prg, struct obj *env) {
     }
 
     while (op->type != OBJ_TYPE_OPERATIVE) {
-      cdr = eval_list(cdr, env);
+      cdr = eval_args(cdr, env);
       if (cdr->type == OBJ_TYPE_ERROR) {
         return cdr;
       }
@@ -62,7 +62,7 @@ struct obj *eval(struct obj *prg, struct obj *env) {
       return create_error("memory allocation for env failed");
     }
 
-    local->environment.bindings = env->environment.bindings;
+    local->environment.parent = env;
 
     struct obj *k = formals; // keys
     struct obj *v = cdr;  // values
