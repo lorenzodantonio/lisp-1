@@ -30,8 +30,12 @@ struct string {
 };
 
 union operative {
-    struct obj *(*native)(struct obj *args, struct obj *env);
-    struct obj *expr;
+  struct obj *(*native)(struct obj *args, struct obj *env);
+  struct {
+    struct obj *formals;
+    struct obj *parent_env;
+    struct obj *body;
+  } compound;
 };
 
 struct obj {
@@ -64,7 +68,7 @@ struct obj *create_cons_cell(struct obj *car, struct obj *cdr);
 
 struct obj *create_native_operative(struct obj *(*fn)(struct obj *args,
                                                       struct obj *env));
-struct obj *create_compound_operative(struct obj *formals, struct obj *body);
+struct obj *create_compound_operative(struct obj *formals, struct obj *parent_env, struct obj *body);
 struct obj *create_applicative(struct obj *combiner);
 
 struct obj *create_error(char *msg);

@@ -47,10 +47,14 @@ struct obj *create_native_operative(struct obj *(*fn)(struct obj *args, struct o
   return o;
 }
 
-struct obj *create_compound_operative(struct obj *formals, struct obj *body) {
+struct obj *create_compound_operative(struct obj *formals, struct obj *parent_env, struct obj *body) {
   struct obj *o = create_obj(OBJ_TYPE_OPERATIVE);
   o->operative.is_native = false;
-  o->operative.logic.expr = create_cons_cell(formals, body);
+
+  o->operative.logic.compound.parent_env = parent_env;
+  o->operative.logic.compound.formals = formals;
+  o->operative.logic.compound.body = body;
+
   return o;
 }
 

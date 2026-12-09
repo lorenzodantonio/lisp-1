@@ -54,15 +54,15 @@ struct obj *eval(struct obj *prg, struct obj *env) {
     }
 
     // user-defined operative
-    struct obj *formals = op->operative.logic.expr->cons_cell.car;
-    struct obj *body = op->operative.logic.expr->cons_cell.cdr;
+    struct obj *formals = op->operative.logic.compound.formals;
+    struct obj *body = op->operative.logic.compound.body;
 
     struct obj *local = create_environment();
     if (!local) {
       return create_error("memory allocation for env failed");
     }
 
-    local->environment.parent = env;
+    local->environment.parent = op->operative.logic.compound.parent_env;
 
     struct obj *k = formals; // keys
     struct obj *v = cdr;  // values

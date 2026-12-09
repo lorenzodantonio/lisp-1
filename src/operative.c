@@ -27,7 +27,6 @@ struct obj *define(struct obj *param, struct obj *env) {
 }
 
 struct obj *vau(struct obj *expr, struct obj *env) {
-  (void)env;
   if (expr->type != OBJ_TYPE_CONS_CELL) {
     return create_error("vau: contract violation");
   }
@@ -42,7 +41,7 @@ struct obj *vau(struct obj *expr, struct obj *env) {
     return create_error("vau: contract violation");
   }
 
-  return create_compound_operative(formals, body);
+  return create_compound_operative(formals, env, body);
 }
 
 struct obj *if_(struct obj *expr, struct obj *env) {
