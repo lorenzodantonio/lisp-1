@@ -79,8 +79,10 @@ struct obj *create_cons_cell(struct obj *car, struct obj *cdr) {
   return o;
 }
 
+static struct obj nil_obj = { .type = OBJ_TYPE_NIL };
+
 struct obj *create_nil(void) {
-  return create_obj(OBJ_TYPE_NIL);
+  return &nil_obj;
 }
 
 struct obj *create_environment(void) {
