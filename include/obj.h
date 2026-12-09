@@ -49,6 +49,7 @@ struct obj {
       struct obj *combiner;
     } applicative;
     struct {
+      struct obj *parent;
       struct obj *bindings;
     } environment;
   };

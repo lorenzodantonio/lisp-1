@@ -81,6 +81,7 @@ struct obj *create_nil(void) {
 
 struct obj *create_environment(void) {
   struct obj *o = create_obj(OBJ_TYPE_ENVIRONMENT);
+  o->environment.parent = create_nil();
   o->environment.bindings = create_nil();
   return o;
 }
@@ -91,19 +92,22 @@ int environment_register(struct obj *env, struct obj *key, struct obj *val) {
 }
 
 struct obj *environment_lookup(struct obj *env, struct obj *key) {
-  for (struct obj *o = env->environment.bindings; o->type != OBJ_TYPE_NIL;
-       o = o->cons_cell.cdr) {
-    struct obj *slot = o->cons_cell.car;
+  do {
+    struct obj *bindings = env->environment.bindings;
+    for (; bindings->type != OBJ_TYPE_NIL;
+     bindings = bindings->cons_cell.cdr) {
+      struct obj *slot = bindings->cons_cell.car;
 
-    struct obj *k = slot->cons_cell.car;
-    if (strcmp(k->str.value, key->str.value) == 0) {
-      return slot->cons_cell.cdr;
-    }
-  }
+      struct obj *k = slot->cons_cell.car;
+      if (strcmp(k->str.value, key->str.value) == 0) {
+        return slot->cons_cell.cdr;
+      }
+     }
+    env = env->environment.parent;
+  } while (env->type == OBJ_TYPE_ENVIRONMENT);
 
   return create_nil();
 }
-
 
 void print_obj(struct obj *o) {
   if (o == NULL) {
