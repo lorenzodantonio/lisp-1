@@ -14,10 +14,11 @@ struct obj *create_obj(enum obj_type type) {
   return o;
 }
 
+static struct obj obj_true = { .type = OBJ_TYPE_BOOLEAN };
+static struct obj obj_false = { .type = OBJ_TYPE_BOOLEAN };
+
 struct obj *create_boolean(bool value) {
-  struct obj *o = create_obj(OBJ_TYPE_BOOLEAN);
-  o->boolean = value;
-  return o;
+  return value ? &obj_true : &obj_false;
 }
 
 struct obj *create_number(int n) {
@@ -121,7 +122,7 @@ void print_obj(struct obj *o) {
 
   switch (o->type) {
   case OBJ_TYPE_BOOLEAN:
-    printf("#%c", o->boolean ? 't' : 'f');
+    printf("#%c", o == &obj_true ? 't' : 'f');
     break;
   case OBJ_TYPE_NUMBER:
     printf("%d", o->num);

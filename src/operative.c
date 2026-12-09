@@ -68,6 +68,6 @@ struct obj *if_(struct obj *expr, struct obj *env) {
     return create_error("if: test must be a boolean");
   }
 
-  struct obj *branch = test->boolean ? then : else_;
+  struct obj *branch = create_boolean(true) ? then : else_;
   return eval(branch->cons_cell.car, env);
 }

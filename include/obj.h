@@ -44,7 +44,6 @@ struct obj {
     struct cons_cell cons_cell;
     struct string str;
     int num;
-    bool boolean;
     struct {
       bool is_native;
       union operative logic;
